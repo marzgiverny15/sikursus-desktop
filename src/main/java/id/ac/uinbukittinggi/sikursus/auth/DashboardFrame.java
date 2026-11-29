@@ -1,4 +1,3 @@
-
 package id.ac.uinbukittinggi.sikursus.auth;
 
 import config.Database;
@@ -21,6 +20,8 @@ import view.FormPendaftaranKursus;
 import view.FormDataKursus;
 import view.FormDataInstruktur;
 import view.FormDataKelas;
+import view.FormDataPendaftaran;
+import view.ReportService;
 
 public class DashboardFrame extends JFrame {
 
@@ -135,7 +136,13 @@ public class DashboardFrame extends JFrame {
         JButton btnPendaftaran = navButton("Pendaftaran Kursus");
         JButton btnInstruktur = navButton("Data Instruktur");
         JButton btnKelas = navButton("Data Kelas");
+        JButton btnDataPendaftaran = navButton("Data Pendaftaran");
+
         JButton btnLaporan = navButton("Laporan Peserta");
+        JButton btnLaporanPendaftaran =
+                navButton("Laporan Pendaftaran");
+        JButton btnLaporanPembayaran =
+                navButton("Laporan Pembayaran");
 
         tambahMenu(sidebar, btnDashboard);
         tambahMenu(sidebar, btnPeserta);
@@ -143,10 +150,13 @@ public class DashboardFrame extends JFrame {
         tambahMenu(sidebar, btnPendaftaran);
         tambahMenu(sidebar, btnInstruktur);
         tambahMenu(sidebar, btnKelas);
+        tambahMenu(sidebar, btnDataPendaftaran);
 
         if (isAdmin) {
             sidebar.add(Box.createVerticalStrut(8));
             tambahMenu(sidebar, btnLaporan);
+            tambahMenu(sidebar, btnLaporanPendaftaran);
+            tambahMenu(sidebar, btnLaporanPembayaran);
         }
 
         sidebar.add(Box.createVerticalGlue());
@@ -170,6 +180,7 @@ public class DashboardFrame extends JFrame {
 
         sidebar.add(btnLogout);
 
+        // Aksi tombol dashboard
         btnDashboard.addActionListener(e ->
                 JOptionPane.showMessageDialog(
                         this,
@@ -177,49 +188,78 @@ public class DashboardFrame extends JFrame {
                 )
         );
 
+        // Aksi data peserta
         btnPeserta.addActionListener(e ->
                 bukaForm("peserta", FormInputPeserta::new)
         );
 
+        // Aksi data kursus
         btnKursus.addActionListener(e ->
                 bukaForm("kursus", FormDataKursus::new)
         );
 
+        // Aksi pendaftaran kursus
         btnPendaftaran.addActionListener(e ->
                 bukaForm("pendaftaran", FormPendaftaranKursus::new)
         );
 
+        // Aksi data instruktur
         btnInstruktur.addActionListener(e ->
                 bukaForm("instruktur", FormDataInstruktur::new)
         );
 
+        // Aksi data kelas
         btnKelas.addActionListener(e ->
                 bukaForm("kelas", FormDataKelas::new)
         );
 
-        btnLaporan.addActionListener(e -> {
+        // Aksi data pendaftaran
+        btnDataPendaftaran.addActionListener(e ->
+                bukaForm("dataPendaftaran", FormDataPendaftaran::new)
+        );
 
+        // Laporan peserta
+        btnLaporan.addActionListener(e -> {
             if (!isAdmin) {
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Akses ditolak! Hanya ADMIN yang dapat membuka laporan.",
-                        "Akses Ditolak",
-                        JOptionPane.WARNING_MESSAGE
-                );
+                tampilkanAksesDitolak();
                 return;
             }
 
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Modul laporan akan diintegrasikan pada Pertemuan 12.",
-                    "Laporan Peserta",
-                    JOptionPane.INFORMATION_MESSAGE
-            );
+            ReportService.tampilkanLaporanPeserta();
+        });
+
+        // Laporan pendaftaran
+        btnLaporanPendaftaran.addActionListener(e -> {
+            if (!isAdmin) {
+                tampilkanAksesDitolak();
+                return;
+            }
+
+            ReportService.tampilkanLaporanPendaftaran();
+        });
+
+        // Laporan pembayaran
+        btnLaporanPembayaran.addActionListener(e -> {
+            if (!isAdmin) {
+                tampilkanAksesDitolak();
+                return;
+            }
+
+            ReportService.tampilkanLaporanPembayaran();
         });
 
         btnLogout.addActionListener(e -> prosesLogout());
 
         return sidebar;
+    }
+
+    private void tampilkanAksesDitolak() {
+        JOptionPane.showMessageDialog(
+                this,
+                "Akses ditolak! Hanya ADMIN yang dapat membuka laporan.",
+                "Akses Ditolak",
+                JOptionPane.WARNING_MESSAGE
+        );
     }
 
     private void tambahMenu(JPanel panel, JButton button) {
@@ -253,7 +293,7 @@ public class DashboardFrame extends JFrame {
     }
 
     // =========================================
-    // HEADER + POPUP BUTTON
+    // HEADER
     // =========================================
 
     private JPanel buatHeader() {
@@ -337,6 +377,10 @@ public class DashboardFrame extends JFrame {
         JMenuItem profil = new JMenuItem("Profil Pengguna");
         JMenuItem pengaturan = new JMenuItem("Pengaturan");
         JMenuItem laporan = new JMenuItem("Laporan Peserta");
+        JMenuItem laporanPendaftaran =
+                new JMenuItem("Laporan Pendaftaran");
+        JMenuItem laporanPembayaran =
+                new JMenuItem("Laporan Pembayaran");
         JMenuItem logout = new JMenuItem("Logout");
 
         profil.addActionListener(e ->
@@ -361,16 +405,20 @@ public class DashboardFrame extends JFrame {
         if (isAdmin) {
 
             laporan.addActionListener(e ->
-                    JOptionPane.showMessageDialog(
-                            this,
-                            "Modul laporan akan diintegrasikan "
-                            + "pada Pertemuan 12.",
-                            "Laporan Peserta",
-                            JOptionPane.INFORMATION_MESSAGE
-                    )
+                    ReportService.tampilkanLaporanPeserta()
+            );
+
+            laporanPendaftaran.addActionListener(e ->
+                    ReportService.tampilkanLaporanPendaftaran()
+            );
+
+            laporanPembayaran.addActionListener(e ->
+                    ReportService.tampilkanLaporanPembayaran()
             );
 
             popup.add(laporan);
+            popup.add(laporanPendaftaran);
+            popup.add(laporanPembayaran);
             popup.addSeparator();
         }
 
