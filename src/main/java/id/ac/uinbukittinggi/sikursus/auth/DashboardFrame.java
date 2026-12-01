@@ -1,3 +1,4 @@
+
 package id.ac.uinbukittinggi.sikursus.auth;
 
 import config.Database;
@@ -21,6 +22,7 @@ import view.FormDataKursus;
 import view.FormDataInstruktur;
 import view.FormDataKelas;
 import view.FormDataPendaftaran;
+import view.FormProfil;
 import view.ReportService;
 
 public class DashboardFrame extends JFrame {
@@ -42,12 +44,26 @@ public class DashboardFrame extends JFrame {
 
         User user = UserSession.getCurrentUser();
 
-        username = user != null
-                ? user.getUsername() : "Pengguna";
+        if (user == null) {
+            username = "Pengguna";
+            role = "UNKNOWN";
+            isAdmin = false;
 
-        role = user != null
-                ? user.getRole() : "UNKNOWN";
+            JOptionPane.showMessageDialog(
+                    null,
+                    "Sesi login tidak ditemukan. Silakan login kembali."
+            );
 
+            SwingUtilities.invokeLater(() -> {
+                new LoginFrame().setVisible(true);
+            });
+
+            dispose();
+            return;
+        }
+
+        username = user.getUsername();
+        role = user.getRole();
         isAdmin = "ADMIN".equalsIgnoreCase(role);
 
         setTitle("SIKURSUS - Dashboard " + role);
@@ -61,9 +77,7 @@ public class DashboardFrame extends JFrame {
         add(buatMainPanel(), BorderLayout.CENTER);
     }
 
-    // =========================================
-    // SIDEBAR
-    // =========================================
+    // ================= SIDEBAR =================
 
     private JPanel buatSidebar() {
 
@@ -91,23 +105,25 @@ public class DashboardFrame extends JFrame {
 
         JPanel rolePanel = new JPanel();
         rolePanel.setLayout(new BoxLayout(rolePanel, BoxLayout.Y_AXIS));
-
         rolePanel.setBackground(
                 isAdmin
-                ? new Color(65, 48, 52)
-                : new Color(37, 63, 78));
-
+                        ? new Color(65, 48, 52)
+                        : new Color(37, 63, 78)
+        );
         rolePanel.setBorder(new EmptyBorder(13, 13, 13, 13));
         rolePanel.setAlignmentX(Component.LEFT_ALIGNMENT);
         rolePanel.setMaximumSize(new Dimension(220, 75));
 
         JLabel roleTitle = new JLabel(
-                isAdmin ? "ADMINISTRATOR" : "OPERATIONAL USER");
+                isAdmin ? "ADMINISTRATOR" : "OPERATIONAL USER"
+        );
 
         roleTitle.setFont(new Font("Arial", Font.BOLD, 11));
         roleTitle.setForeground(
-                isAdmin ? new Color(255, 170, 140)
-                        : new Color(120, 210, 220));
+                isAdmin
+                        ? new Color(255, 170, 140)
+                        : new Color(120, 210, 220)
+        );
 
         JLabel roleName = new JLabel(username);
         roleName.setFont(new Font("Arial", Font.BOLD, 13));
@@ -121,7 +137,8 @@ public class DashboardFrame extends JFrame {
         sidebar.add(Box.createVerticalStrut(35));
 
         JLabel menuLabel = new JLabel(
-                isAdmin ? "ADMIN MENU" : "OPERATIONAL MENU");
+                isAdmin ? "ADMIN MENU" : "OPERATIONAL MENU"
+        );
 
         menuLabel.setFont(new Font("Arial", Font.BOLD, 11));
         menuLabel.setForeground(new Color(150, 165, 190));
@@ -180,7 +197,6 @@ public class DashboardFrame extends JFrame {
 
         sidebar.add(btnLogout);
 
-        // Aksi tombol dashboard
         btnDashboard.addActionListener(e ->
                 JOptionPane.showMessageDialog(
                         this,
@@ -188,69 +204,63 @@ public class DashboardFrame extends JFrame {
                 )
         );
 
-        // Aksi data peserta
         btnPeserta.addActionListener(e ->
                 bukaForm("peserta", FormInputPeserta::new)
         );
 
-        // Aksi data kursus
         btnKursus.addActionListener(e ->
                 bukaForm("kursus", FormDataKursus::new)
         );
 
-        // Aksi pendaftaran kursus
         btnPendaftaran.addActionListener(e ->
                 bukaForm("pendaftaran", FormPendaftaranKursus::new)
         );
 
-        // Aksi data instruktur
         btnInstruktur.addActionListener(e ->
                 bukaForm("instruktur", FormDataInstruktur::new)
         );
 
-        // Aksi data kelas
         btnKelas.addActionListener(e ->
                 bukaForm("kelas", FormDataKelas::new)
         );
 
-        // Aksi data pendaftaran
         btnDataPendaftaran.addActionListener(e ->
                 bukaForm("dataPendaftaran", FormDataPendaftaran::new)
         );
 
-        // Laporan peserta
         btnLaporan.addActionListener(e -> {
-            if (!isAdmin) {
+            if (isAdmin) {
+                ReportService.tampilkanLaporanPeserta();
+            } else {
                 tampilkanAksesDitolak();
-                return;
             }
-
-            ReportService.tampilkanLaporanPeserta();
         });
 
-        // Laporan pendaftaran
         btnLaporanPendaftaran.addActionListener(e -> {
-            if (!isAdmin) {
+            if (isAdmin) {
+                ReportService.tampilkanLaporanPendaftaran();
+            } else {
                 tampilkanAksesDitolak();
-                return;
             }
-
-            ReportService.tampilkanLaporanPendaftaran();
         });
 
-        // Laporan pembayaran
         btnLaporanPembayaran.addActionListener(e -> {
-            if (!isAdmin) {
+            if (isAdmin) {
+                ReportService.tampilkanLaporanPembayaran();
+            } else {
                 tampilkanAksesDitolak();
-                return;
             }
-
-            ReportService.tampilkanLaporanPembayaran();
         });
 
         btnLogout.addActionListener(e -> prosesLogout());
 
         return sidebar;
+    }
+
+    private void tambahMenu(JPanel panel, JButton button) {
+        button.setAlignmentX(Component.LEFT_ALIGNMENT);
+        panel.add(button);
+        panel.add(Box.createVerticalStrut(8));
     }
 
     private void tampilkanAksesDitolak() {
@@ -262,15 +272,7 @@ public class DashboardFrame extends JFrame {
         );
     }
 
-    private void tambahMenu(JPanel panel, JButton button) {
-        button.setAlignmentX(Component.LEFT_ALIGNMENT);
-        panel.add(button);
-        panel.add(Box.createVerticalStrut(8));
-    }
-
-    // =========================================
-    // MAIN PANEL
-    // =========================================
+    // ================= MAIN PANEL =================
 
     private JPanel buatMainPanel() {
 
@@ -292,9 +294,7 @@ public class DashboardFrame extends JFrame {
         return main;
     }
 
-    // =========================================
-    // HEADER
-    // =========================================
+    // ================= HEADER =================
 
     private JPanel buatHeader() {
 
@@ -307,16 +307,19 @@ public class DashboardFrame extends JFrame {
         kiri.setOpaque(false);
 
         JLabel title = new JLabel(
-                isAdmin ? "Dashboard Administrator"
-                        : "Dashboard Operator");
+                isAdmin
+                        ? "Dashboard Administrator"
+                        : "Dashboard Operator"
+        );
 
         title.setFont(new Font("Arial", Font.BOLD, 23));
         title.setForeground(TEXT);
 
         JLabel subtitle = new JLabel(
                 isAdmin
-                ? "Pusat kendali sistem manajemen kursus"
-                : "Pusat aktivitas operasional kursus");
+                        ? "Pusat kendali sistem manajemen kursus"
+                        : "Pusat aktivitas operasional kursus"
+        );
 
         subtitle.setFont(new Font("Arial", Font.PLAIN, 12));
         subtitle.setForeground(MUTED);
@@ -326,15 +329,21 @@ public class DashboardFrame extends JFrame {
         kiri.add(subtitle);
 
         JLabel badge = new JLabel(
-                isAdmin ? "  ADMIN  " : "  OPERATOR  ");
+                isAdmin ? "  ADMIN  " : "  OPERATOR  "
+        );
 
         badge.setOpaque(true);
         badge.setBackground(
-                isAdmin ? new Color(255, 235, 225)
-                        : new Color(225, 242, 248));
+                isAdmin
+                        ? new Color(255, 235, 225)
+                        : new Color(225, 242, 248)
+        );
 
         badge.setForeground(
-                isAdmin ? ACCENT : new Color(30, 120, 150));
+                isAdmin
+                        ? ACCENT
+                        : new Color(30, 120, 150)
+        );
 
         badge.setFont(new Font("Arial", Font.BOLD, 12));
         badge.setBorder(new EmptyBorder(9, 12, 9, 12));
@@ -348,7 +357,8 @@ public class DashboardFrame extends JFrame {
         btnPopup.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
         JPanel kanan = new JPanel(
-                new FlowLayout(FlowLayout.RIGHT, 12, 0));
+                new FlowLayout(FlowLayout.RIGHT, 12, 0)
+        );
 
         kanan.setOpaque(false);
         kanan.add(badge);
@@ -366,9 +376,7 @@ public class DashboardFrame extends JFrame {
         return header;
     }
 
-    // =========================================
-    // POPUP MENU
-    // =========================================
+    // ================= POPUP MENU =================
 
     private JPopupMenu buatPopupMenu() {
 
@@ -376,22 +384,19 @@ public class DashboardFrame extends JFrame {
 
         JMenuItem profil = new JMenuItem("Profil Pengguna");
         JMenuItem pengaturan = new JMenuItem("Pengaturan");
+
         JMenuItem laporan = new JMenuItem("Laporan Peserta");
         JMenuItem laporanPendaftaran =
                 new JMenuItem("Laporan Pendaftaran");
         JMenuItem laporanPembayaran =
                 new JMenuItem("Laporan Pembayaran");
+
         JMenuItem logout = new JMenuItem("Logout");
 
-        profil.addActionListener(e ->
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Username: " + username
-                        + "\nRole: " + role,
-                        "Profil Pengguna",
-                        JOptionPane.INFORMATION_MESSAGE
-                )
-        );
+        // MENU PROFIL PENGGUNA
+        profil.addActionListener(e -> {
+            bukaForm("profil", FormProfil::new);
+        });
 
         pengaturan.addActionListener(e ->
                 JOptionPane.showMessageDialog(
@@ -432,9 +437,7 @@ public class DashboardFrame extends JFrame {
         return popup;
     }
 
-    // =========================================
-    // DASHBOARD ADMIN
-    // =========================================
+    // ================= KONTEN ADMIN =================
 
     private JPanel buatKontenAdmin() {
 
@@ -455,7 +458,8 @@ public class DashboardFrame extends JFrame {
         content.add(Box.createVerticalStrut(15));
 
         JPanel statistik = new JPanel(
-                new GridLayout(2, 3, 15, 15));
+                new GridLayout(2, 3, 15, 15)
+        );
 
         statistik.setBackground(BACKGROUND);
         statistik.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -463,27 +467,32 @@ public class DashboardFrame extends JFrame {
         statistik.add(buatStatistik(
                 "TOTAL PESERTA",
                 hitungData("peserta"),
-                new Color(244, 81, 30)));
+                new Color(244, 81, 30)
+        ));
 
         statistik.add(buatStatistik(
                 "TOTAL KURSUS",
                 hitungData("kursus"),
-                new Color(52, 120, 210)));
+                new Color(52, 120, 210)
+        ));
 
         statistik.add(buatStatistik(
                 "TOTAL INSTRUKTUR",
                 hitungData("instruktur"),
-                new Color(35, 160, 125)));
+                new Color(35, 160, 125)
+        ));
 
         statistik.add(buatStatistik(
                 "TOTAL KELAS",
                 hitungData("kelas"),
-                new Color(220, 145, 45)));
+                new Color(220, 145, 45)
+        ));
 
         statistik.add(buatStatistik(
                 "TOTAL PENDAFTARAN",
                 hitungData("pendaftaran"),
-                new Color(130, 95, 190)));
+                new Color(130, 95, 190)
+        ));
 
         content.add(statistik);
         content.add(Box.createVerticalStrut(30));
@@ -495,33 +504,48 @@ public class DashboardFrame extends JFrame {
 
         content.add(Box.createVerticalStrut(15));
 
-        JPanel cards = new JPanel(new GridLayout(0, 2, 15, 15));
+        JPanel cards = new JPanel(
+                new GridLayout(0, 2, 15, 15)
+        );
+
         cards.setBackground(BACKGROUND);
         cards.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        cards.add(createCard("01", "Data Peserta",
+        cards.add(createCard(
+                "01", "Data Peserta",
                 "Kelola informasi peserta kursus",
-                new Color(244, 81, 30)));
+                new Color(244, 81, 30)
+        ));
 
-        cards.add(createCard("02", "Data Kursus",
+        cards.add(createCard(
+                "02", "Data Kursus",
                 "Kelola program kursus",
-                new Color(52, 120, 210)));
+                new Color(52, 120, 210)
+        ));
 
-        cards.add(createCard("03", "Pendaftaran",
+        cards.add(createCard(
+                "03", "Pendaftaran",
                 "Kelola transaksi pendaftaran",
-                new Color(35, 160, 125)));
+                new Color(35, 160, 125)
+        ));
 
-        cards.add(createCard("04", "Data Instruktur",
+        cards.add(createCard(
+                "04", "Data Instruktur",
                 "Kelola informasi pengajar",
-                new Color(220, 145, 45)));
+                new Color(220, 145, 45)
+        ));
 
-        cards.add(createCard("05", "Data Kelas",
+        cards.add(createCard(
+                "05", "Data Kelas",
                 "Kelola kapasitas dan jadwal kelas",
-                new Color(35, 145, 170)));
+                new Color(35, 145, 170)
+        ));
 
-        cards.add(createCard("06", "Laporan Peserta",
+        cards.add(createCard(
+                "06", "Laporan Peserta",
                 "Akses laporan dan rekapitulasi data",
-                new Color(130, 95, 190)));
+                new Color(130, 95, 190)
+        ));
 
         content.add(cards);
         content.add(Box.createVerticalStrut(25));
@@ -530,9 +554,7 @@ public class DashboardFrame extends JFrame {
         return content;
     }
 
-    // =========================================
-    // DASHBOARD OPERATOR
-    // =========================================
+    // ================= KONTEN OPERATOR =================
 
     private JPanel buatKontenOperator() {
 
@@ -552,34 +574,48 @@ public class DashboardFrame extends JFrame {
 
         content.add(Box.createVerticalStrut(15));
 
-        JPanel cards = new JPanel(new GridLayout(0, 2, 16, 16));
+        JPanel cards = new JPanel(
+                new GridLayout(0, 2, 16, 16)
+        );
+
         cards.setBackground(BACKGROUND);
         cards.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        cards.add(createCard("01", "Pendaftaran Kursus",
+        cards.add(createCard(
+                "01", "Pendaftaran Kursus",
                 "Input dan proses pendaftaran peserta",
-                new Color(35, 160, 125)));
+                new Color(35, 160, 125)
+        ));
 
-        cards.add(createCard("02", "Data Peserta",
+        cards.add(createCard(
+                "02", "Data Peserta",
                 "Kelola informasi peserta kursus",
-                new Color(244, 81, 30)));
+                new Color(244, 81, 30)
+        ));
 
-        cards.add(createCard("03", "Data Kursus",
+        cards.add(createCard(
+                "03", "Data Kursus",
                 "Lihat dan kelola program kursus",
-                new Color(52, 120, 210)));
+                new Color(52, 120, 210)
+        ));
 
-        cards.add(createCard("04", "Data Instruktur",
+        cards.add(createCard(
+                "04", "Data Instruktur",
                 "Kelola informasi tenaga pengajar",
-                new Color(220, 145, 45)));
+                new Color(220, 145, 45)
+        ));
 
-        cards.add(createCard("05", "Data Kelas",
+        cards.add(createCard(
+                "05", "Data Kelas",
                 "Kelola kelas dan jadwal kursus",
-                new Color(35, 145, 170)));
+                new Color(35, 145, 170)
+        ));
 
         content.add(cards);
         content.add(Box.createVerticalStrut(25));
 
         JPanel catatan = new JPanel();
+
         catatan.setLayout(new BoxLayout(catatan, BoxLayout.Y_AXIS));
         catatan.setBackground(new Color(230, 242, 249));
         catatan.setBorder(new EmptyBorder(20, 20, 20, 20));
@@ -609,13 +645,12 @@ public class DashboardFrame extends JFrame {
         return content;
     }
 
-    // =========================================
-    // KOMPONEN KONTEN
-    // =========================================
+    // ================= KOMPONEN KONTEN =================
 
     private JPanel buatPanelKonten() {
 
         JPanel panel = new JPanel();
+
         panel.setBackground(BACKGROUND);
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         panel.setBorder(new EmptyBorder(28, 30, 28, 30));
@@ -628,12 +663,14 @@ public class DashboardFrame extends JFrame {
             String deskripsi) {
 
         JPanel panel = new JPanel();
+
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
 
         panel.setBackground(
                 isAdmin
-                ? new Color(255, 245, 239)
-                : new Color(235, 245, 250));
+                        ? new Color(255, 245, 239)
+                        : new Color(235, 245, 250)
+        );
 
         panel.setBorder(new EmptyBorder(25, 25, 25, 25));
         panel.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -658,6 +695,7 @@ public class DashboardFrame extends JFrame {
             String deskripsi) {
 
         JPanel panel = new JPanel();
+
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         panel.setOpaque(false);
         panel.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -683,6 +721,7 @@ public class DashboardFrame extends JFrame {
             Color warna) {
 
         JPanel card = new JPanel();
+
         card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
         card.setBackground(Color.WHITE);
         card.setBorder(new EmptyBorder(20, 18, 20, 18));
@@ -712,16 +751,22 @@ public class DashboardFrame extends JFrame {
 
         String sql = "SELECT COUNT(*) AS total FROM " + namaTabel;
 
-        try (Connection conn = Database.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+        try (
+                Connection conn = Database.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql);
+                ResultSet rs = ps.executeQuery()
+        ) {
 
             if (rs.next()) {
                 return String.valueOf(rs.getInt("total"));
             }
 
         } catch (SQLException e) {
-            System.err.println("Gagal menghitung tabel " + namaTabel);
+
+            System.err.println(
+                    "Gagal menghitung tabel " + namaTabel
+            );
+
             e.printStackTrace();
         }
 
@@ -735,6 +780,7 @@ public class DashboardFrame extends JFrame {
             Color warna) {
 
         JPanel card = new JPanel();
+
         card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
         card.setBackground(Color.WHITE);
         card.setBorder(new EmptyBorder(20, 20, 20, 20));
@@ -750,7 +796,8 @@ public class DashboardFrame extends JFrame {
         JLabel desc = new JLabel(
                 "<html><div style='width:300px'>"
                 + deskripsi
-                + "</div></html>");
+                + "</div></html>"
+        );
 
         desc.setFont(new Font("Arial", Font.PLAIN, 11));
         desc.setForeground(MUTED);
@@ -777,9 +824,7 @@ public class DashboardFrame extends JFrame {
         return footer;
     }
 
-    // =========================================
-    // NAVIGATION BUTTON
-    // =========================================
+    // ================= NAVIGATION BUTTON =================
 
     private JButton navButton(String text) {
 
@@ -798,9 +843,7 @@ public class DashboardFrame extends JFrame {
         return button;
     }
 
-    // =========================================
-    // MENCEGAH FORM TERBUKA BERULANG
-    // =========================================
+    // ================= BUKA FORM =================
 
     private void bukaForm(
             String key,
@@ -810,10 +853,7 @@ public class DashboardFrame extends JFrame {
 
         if (formLama != null && formLama.isDisplayable()) {
 
-            if (!formLama.isVisible()) {
-                formLama.setVisible(true);
-            }
-
+            formLama.setVisible(true);
             formLama.setState(JFrame.NORMAL);
             formLama.toFront();
             formLama.requestFocus();
@@ -821,8 +861,10 @@ public class DashboardFrame extends JFrame {
             return;
         }
 
+        // Buat form baru
         final JFrame formBaru = pembuat.get();
 
+        // Simpan form baru
         openForms.put(key, formBaru);
 
         formBaru.addWindowListener(new WindowAdapter() {
@@ -840,9 +882,7 @@ public class DashboardFrame extends JFrame {
         formBaru.setVisible(true);
     }
 
-    // =========================================
-    // LOGOUT
-    // =========================================
+    // ================= LOGOUT =================
 
     private void prosesLogout() {
 
@@ -857,9 +897,16 @@ public class DashboardFrame extends JFrame {
 
             UserSession.logout();
 
-            new LoginFrame().setVisible(true);
+            // Tutup seluruh jendela aplikasi
+            Window[] semuaJendela = Window.getWindows();
 
-            dispose();
+            for (Window jendela : semuaJendela) {
+                jendela.dispose();
+            }
+
+            // Tampilkan halaman login
+            LoginFrame login = new LoginFrame();
+            login.setVisible(true);
         }
     }
 }

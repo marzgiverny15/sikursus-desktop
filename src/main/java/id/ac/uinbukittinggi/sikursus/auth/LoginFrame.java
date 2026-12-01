@@ -19,29 +19,22 @@ public class LoginFrame extends JFrame {
     private final Color TEXT = new Color(45, 55, 72);
 
     public LoginFrame() {
-
         setTitle("SIKURSUS - Login");
         setSize(850, 540);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setResizable(false);
-
         setLayout(new GridLayout(1, 2));
 
         buatPanelBranding();
         buatPanelLogin();
-
     }
 
-    // PANEL BRANDING
     private void buatPanelBranding() {
-
         JPanel branding = new JPanel();
         branding.setBackground(NAVY);
         branding.setLayout(new BoxLayout(branding, BoxLayout.Y_AXIS));
-        branding.setBorder(
-            new EmptyBorder(65, 40, 50, 35)
-        );
+        branding.setBorder(new EmptyBorder(65, 40, 50, 35));
 
         JLabel logo = new JLabel("SIKURSUS");
         logo.setFont(new Font("Arial", Font.BOLD, 32));
@@ -53,9 +46,7 @@ public class LoginFrame extends JFrame {
         garis.setFont(new Font("Arial", Font.BOLD, 16));
         garis.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JLabel subtitle = new JLabel(
-            "COURSE MANAGEMENT SYSTEM"
-        );
+        JLabel subtitle = new JLabel("COURSE MANAGEMENT SYSTEM");
         subtitle.setFont(new Font("Arial", Font.BOLD, 11));
         subtitle.setForeground(new Color(180, 190, 210));
         subtitle.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -74,14 +65,11 @@ public class LoginFrame extends JFrame {
             + "program kursus, dan pendaftaran."
             + "</div></html>"
         );
-
         description.setFont(new Font("Arial", Font.PLAIN, 13));
         description.setForeground(new Color(190, 200, 215));
         description.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JLabel footer = new JLabel(
-            "SIKURSUS DESKTOP APPLICATION"
-        );
+        JLabel footer = new JLabel("SIKURSUS DESKTOP APPLICATION");
         footer.setFont(new Font("Arial", Font.BOLD, 10));
         footer.setForeground(new Color(140, 155, 180));
         footer.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -101,15 +89,11 @@ public class LoginFrame extends JFrame {
         add(branding);
     }
 
-    // PANEL LOGIN
     private void buatPanelLogin() {
-
         JPanel panel = new JPanel();
         panel.setBackground(BACKGROUND);
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
-        panel.setBorder(
-            new EmptyBorder(75, 45, 50, 45)
-        );
+        panel.setBorder(new EmptyBorder(75, 45, 50, 45));
 
         JLabel title = new JLabel("Selamat Datang!");
         title.setFont(new Font("Arial", Font.BOLD, 27));
@@ -143,12 +127,8 @@ public class LoginFrame extends JFrame {
 
         chkShowPassword = new JCheckBox("Tampilkan password");
         chkShowPassword.setBackground(BACKGROUND);
-        chkShowPassword.setFont(
-            new Font("Arial", Font.PLAIN, 11)
-        );
-        chkShowPassword.setForeground(
-            new Color(100, 110, 125)
-        );
+        chkShowPassword.setFont(new Font("Arial", Font.PLAIN, 11));
+        chkShowPassword.setForeground(new Color(100, 110, 125));
         chkShowPassword.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         chkShowPassword.addActionListener(e -> {
@@ -160,31 +140,23 @@ public class LoginFrame extends JFrame {
         });
 
         btnLogin = new JButton("MASUK");
-        btnLogin.setFont(
-            new Font("Arial", Font.BOLD, 13)
-        );
+        btnLogin.setFont(new Font("Arial", Font.BOLD, 13));
         btnLogin.setForeground(Color.WHITE);
         btnLogin.setBackground(ORANGE);
         btnLogin.setFocusPainted(false);
         btnLogin.setBorderPainted(false);
-        btnLogin.setCursor(
-            new Cursor(Cursor.HAND_CURSOR)
-        );
+        btnLogin.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btnLogin.setMaximumSize(
             new Dimension(Integer.MAX_VALUE, 45)
         );
         btnLogin.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         btnExit = new JButton("KELUAR");
-        btnExit.setFont(
-            new Font("Arial", Font.BOLD, 12)
-        );
+        btnExit.setFont(new Font("Arial", Font.BOLD, 12));
         btnExit.setForeground(TEXT);
         btnExit.setBackground(Color.WHITE);
         btnExit.setFocusPainted(false);
-        btnExit.setCursor(
-            new Cursor(Cursor.HAND_CURSOR)
-        );
+        btnExit.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btnExit.setMaximumSize(
             new Dimension(Integer.MAX_VALUE, 42)
         );
@@ -193,46 +165,32 @@ public class LoginFrame extends JFrame {
         JLabel footer = new JLabel(
             "© SIKURSUS | Sistem Informasi Manajemen Kursus"
         );
-        footer.setFont(
-            new Font("Arial", Font.PLAIN, 10)
-        );
-        footer.setForeground(
-            new Color(145, 150, 165)
-        );
+        footer.setFont(new Font("Arial", Font.PLAIN, 10));
+        footer.setForeground(new Color(145, 150, 165));
         footer.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        // SUSUNAN PANEL
         panel.add(title);
         panel.add(Box.createVerticalStrut(10));
         panel.add(subtitle);
-
         panel.add(Box.createVerticalStrut(40));
-
         panel.add(lblUsername);
         panel.add(Box.createVerticalStrut(8));
         panel.add(txtUsername);
-
         panel.add(Box.createVerticalStrut(22));
-
         panel.add(lblPassword);
         panel.add(Box.createVerticalStrut(8));
         panel.add(txtPassword);
-
         panel.add(Box.createVerticalStrut(10));
         panel.add(chkShowPassword);
-
         panel.add(Box.createVerticalStrut(28));
         panel.add(btnLogin);
-
         panel.add(Box.createVerticalStrut(12));
         panel.add(btnExit);
-
         panel.add(Box.createVerticalGlue());
         panel.add(footer);
 
         add(panel);
 
-        // AKSI TOMBOL
         btnLogin.addActionListener(e -> prosesLogin());
 
         btnExit.addActionListener(e -> {
@@ -251,24 +209,17 @@ public class LoginFrame extends JFrame {
         txtPassword.addActionListener(e -> prosesLogin());
     }
 
-    // FORMAT LABEL
     private void aturLabel(JLabel label) {
-
-        label.setFont(
-            new Font("Arial", Font.BOLD, 12)
-        );
+        label.setFont(new Font("Arial", Font.BOLD, 12));
         label.setForeground(TEXT);
         label.setAlignmentX(Component.LEFT_ALIGNMENT);
     }
 
-    // FORMAT INPUT
     private void aturInput(JTextField field) {
-
-        field.setFont(
-            new Font("Arial", Font.PLAIN, 13)
-        );
+        field.setFont(new Font("Arial", Font.PLAIN, 13));
         field.setBackground(Color.WHITE);
         field.setForeground(TEXT);
+
         field.setBorder(
             BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(
@@ -277,26 +228,21 @@ public class LoginFrame extends JFrame {
                 new EmptyBorder(10, 12, 10, 12)
             )
         );
+
         field.setAlignmentX(Component.LEFT_ALIGNMENT);
     }
 
-    // PROSES LOGIN
     private void prosesLogin() {
-
         String username = txtUsername.getText().trim();
-        String password = new String(
-            txtPassword.getPassword()
-        );
+        String password = new String(txtPassword.getPassword());
 
         if (username.isEmpty() || password.isEmpty()) {
-
             JOptionPane.showMessageDialog(
                 this,
                 "Username dan password harus diisi!",
                 "Peringatan",
                 JOptionPane.WARNING_MESSAGE
             );
-
             return;
         }
 
@@ -304,7 +250,6 @@ public class LoginFrame extends JFrame {
         User user = dao.login(username, password);
 
         if (user != null) {
-
             UserSession.setCurrentUser(user);
 
             JOptionPane.showMessageDialog(
@@ -319,10 +264,10 @@ public class LoginFrame extends JFrame {
             dispose();
 
         } else {
-
             JOptionPane.showMessageDialog(
                 this,
-                "Username atau password salah!",
+                "Username atau password salah, "
+                + "atau akun sedang nonaktif!",
                 "Login Gagal",
                 JOptionPane.ERROR_MESSAGE
             );
