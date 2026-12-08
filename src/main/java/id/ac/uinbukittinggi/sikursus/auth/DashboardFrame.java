@@ -1,4 +1,3 @@
-
 package id.ac.uinbukittinggi.sikursus.auth;
 
 import config.Database;
@@ -22,6 +21,7 @@ import view.FormDataKursus;
 import view.FormDataInstruktur;
 import view.FormDataKelas;
 import view.FormDataPendaftaran;
+import view.FormPembayaran;
 import view.FormProfil;
 import view.ReportService;
 
@@ -154,6 +154,7 @@ public class DashboardFrame extends JFrame {
         JButton btnInstruktur = navButton("Data Instruktur");
         JButton btnKelas = navButton("Data Kelas");
         JButton btnDataPendaftaran = navButton("Data Pendaftaran");
+        JButton btnPembayaran = navButton("Pembayaran");
 
         JButton btnLaporan = navButton("Laporan Peserta");
         JButton btnLaporanPendaftaran =
@@ -168,6 +169,7 @@ public class DashboardFrame extends JFrame {
         tambahMenu(sidebar, btnInstruktur);
         tambahMenu(sidebar, btnKelas);
         tambahMenu(sidebar, btnDataPendaftaran);
+        tambahMenu(sidebar, btnPembayaran);
 
         if (isAdmin) {
             sidebar.add(Box.createVerticalStrut(8));
@@ -226,6 +228,10 @@ public class DashboardFrame extends JFrame {
 
         btnDataPendaftaran.addActionListener(e ->
                 bukaForm("dataPendaftaran", FormDataPendaftaran::new)
+        );
+
+        btnPembayaran.addActionListener(e ->
+                bukaForm("pembayaran", FormPembayaran::new)
         );
 
         btnLaporan.addActionListener(e -> {

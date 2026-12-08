@@ -7,9 +7,13 @@ import java.sql.Date;
 import java.util.HashMap;
 import java.util.Map;
 import javax.swing.JOptionPane;
+
 import net.sf.jasperreports.engine.JasperFillManager;
 import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.engine.JasperReport;
 import net.sf.jasperreports.view.JasperViewer;
+
+import report.KuitansiPembayaran;
 
 public class ReportService {
 
@@ -33,12 +37,14 @@ public class ReportService {
             viewer.setVisible(true);
 
         } catch (Exception e) {
+
             JOptionPane.showMessageDialog(
                 null,
                 "Gagal menampilkan laporan: " + e.getMessage(),
                 "Kesalahan Laporan",
                 JOptionPane.ERROR_MESSAGE
             );
+
             e.printStackTrace();
         }
     }
@@ -56,16 +62,21 @@ public class ReportService {
         String file = "/report/Laporan_Data_Pendaftaran.jasper";
 
         if (idPendaftaran <= 0) {
+
             JOptionPane.showMessageDialog(
                 null,
-                "ID pendaftaran tidak valid."
+                "ID pendaftaran tidak valid.",
+                "Peringatan",
+                JOptionPane.WARNING_MESSAGE
             );
+
             return;
         }
 
         try (Connection conn = Database.getConnection()) {
 
             Map<String, Object> parameters = new HashMap<>();
+
             parameters.put("P_ID_PENDAFTARAN", idPendaftaran);
 
             JasperPrint print = JasperFillManager.fillReport(
@@ -75,12 +86,15 @@ public class ReportService {
             );
 
             JasperViewer viewer = new JasperViewer(print, false);
+
             viewer.setTitle(
                 "Laporan Pendaftaran SIKURSUS - ID " + idPendaftaran
             );
+
             viewer.setVisible(true);
 
         } catch (Exception e) {
+
             JOptionPane.showMessageDialog(
                 null,
                 "Gagal menampilkan laporan pendaftaran: "
@@ -88,6 +102,7 @@ public class ReportService {
                 "Kesalahan Laporan",
                 JOptionPane.ERROR_MESSAGE
             );
+
             e.printStackTrace();
         }
     }
@@ -125,18 +140,21 @@ public class ReportService {
             Date akhir = Date.valueOf(tanggalAkhir.trim());
 
             if (awal.after(akhir)) {
+
                 JOptionPane.showMessageDialog(
                     null,
                     "Tanggal awal tidak boleh melebihi tanggal akhir.",
                     "Validasi Tanggal",
                     JOptionPane.WARNING_MESSAGE
                 );
+
                 return;
             }
 
             try (Connection conn = Database.getConnection()) {
 
                 Map<String, Object> parameters = new HashMap<>();
+
                 parameters.put("P_TANGGAL_AWAL", awal);
                 parameters.put("P_TANGGAL_AKHIR", akhir);
 
@@ -147,6 +165,7 @@ public class ReportService {
                 );
 
                 JasperViewer viewer = new JasperViewer(print, false);
+
                 viewer.setTitle("Laporan Pembayaran SIKURSUS");
                 viewer.setVisible(true);
             }
@@ -170,6 +189,78 @@ public class ReportService {
                 "Kesalahan Laporan",
                 JOptionPane.ERROR_MESSAGE
             );
+
+            e.printStackTrace();
+        }
+    }
+
+    // CETAK KUITANSI PEMBAYARAN BERDASARKAN ID
+    public static void tampilkanKuitansiPembayaran(int idPembayaran) {
+
+        if (idPembayaran <= 0) {
+
+            JOptionPane.showMessageDialog(
+                null,
+                "ID pembayaran tidak valid.",
+                "Peringatan",
+                JOptionPane.WARNING_MESSAGE
+            );
+
+            return;
+        }
+
+        try (Connection conn = Database.getConnection()) {
+
+            // PARAMETER KUITANSI
+            Map<String, Object> parameters = new HashMap<>();
+
+            parameters.put("P_ID_PEMBAYARAN", idPembayaran);
+
+            // MEMBUAT DESAIN LAPORAN DARI JAVA CLASS
+            JasperReport report = KuitansiPembayaran.buatLaporan();
+
+            // MENGISI LAPORAN DENGAN DATA DATABASE
+            JasperPrint print = JasperFillManager.fillReport(
+                report,
+                parameters,
+                conn
+            );
+
+            // VALIDASI DATA
+            if (print.getPages().isEmpty()) {
+
+                JOptionPane.showMessageDialog(
+                    null,
+                    "Data pembayaran dengan ID "
+                    + idPembayaran
+                    + " tidak ditemukan.",
+                    "Data Tidak Ditemukan",
+                    JOptionPane.WARNING_MESSAGE
+                );
+
+                return;
+            }
+
+            // MENAMPILKAN KUITANSI
+            JasperViewer viewer = new JasperViewer(print, false);
+
+            viewer.setTitle(
+                "Kuitansi Pembayaran SIKURSUS - ID "
+                + idPembayaran
+            );
+
+            viewer.setVisible(true);
+
+        } catch (Exception e) {
+
+            JOptionPane.showMessageDialog(
+                null,
+                "Gagal mencetak kuitansi pembayaran:\n"
+                + e.getMessage(),
+                "Kesalahan Kuitansi",
+                JOptionPane.ERROR_MESSAGE
+            );
+
             e.printStackTrace();
         }
     }
