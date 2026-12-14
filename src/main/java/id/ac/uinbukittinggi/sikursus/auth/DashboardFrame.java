@@ -22,6 +22,7 @@ import view.FormDataInstruktur;
 import view.FormDataKelas;
 import view.FormDataPendaftaran;
 import view.FormPembayaran;
+import view.FormKehadiran;
 import view.FormProfil;
 import view.ReportService;
 
@@ -155,6 +156,7 @@ public class DashboardFrame extends JFrame {
         JButton btnKelas = navButton("Data Kelas");
         JButton btnDataPendaftaran = navButton("Data Pendaftaran");
         JButton btnPembayaran = navButton("Pembayaran");
+        JButton btnKehadiran = navButton("Kehadiran");
 
         JButton btnLaporan = navButton("Laporan Peserta");
         JButton btnLaporanPendaftaran =
@@ -170,6 +172,7 @@ public class DashboardFrame extends JFrame {
         tambahMenu(sidebar, btnKelas);
         tambahMenu(sidebar, btnDataPendaftaran);
         tambahMenu(sidebar, btnPembayaran);
+        tambahMenu(sidebar, btnKehadiran);
 
         if (isAdmin) {
             sidebar.add(Box.createVerticalStrut(8));
@@ -232,6 +235,11 @@ public class DashboardFrame extends JFrame {
 
         btnPembayaran.addActionListener(e ->
                 bukaForm("pembayaran", FormPembayaran::new)
+        );
+
+        // MENU KEHADIRAN
+        btnKehadiran.addActionListener(e ->
+                bukaForm("kehadiran", FormKehadiran::new)
         );
 
         btnLaporan.addActionListener(e -> {
